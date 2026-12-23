@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>檐下七日v1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=ZCOOL+XiaoWei&display=swap');
+:root{--ink:#293b35;--cream:#f7efd9;--paper:#fff9e9;--green:#54785b;--gold:#e7b85b;--rose:#d98c79;--shadow:rgba(38,48,39,.22)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 10%,#f8e8c6,#d7e2c7 55%,#b7cdb5);color:var(--ink);font-family:'ZCOOL XiaoWei',serif;display:flex;align-items:center;justify-content:center;padding:22px}
+.shell{width:min(1100px,100%);position:relative;background:#344b3e;padding:12px;border:4px solid #f7e8c7;box-shadow:0 18px 50px var(--shadow);border-radius:12px}
+.topbar{height:48px;background:#f6edda;border:3px solid #d6c49d;border-bottom:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.brand{font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:-.5px;color:#48664d}.day{font-size:18px;color:#6d7352}.topright{font-size:14px;color:#6b7158}
+.stage{position:relative;background:#8ca66d;border:3px solid #d6c49d;overflow:hidden;aspect-ratio:16/9;min-height:380px}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.panel{position:absolute;background:rgba(255,249,233,.95);border:2px solid #d7c69e;box-shadow:3px 4px 0 rgba(48,64,48,.18);padding:9px 11px;border-radius:5px;font-size:15px;line-height:1.35;backdrop-filter:blur(3px)}
+.stats{top:12px;left:12px;width:174px}.stat{display:flex;align-items:center;gap:6px;margin:5px 0}.stat label{width:48px;font-size:13px}.bar{height:9px;flex:1;background:#ded7bf;border:1px solid #b9ad8d}.fill{height:100%;width:70%;background:#79a66e;transition:width .25s}.fill.hunger{background:#e3a85a}.fill.mood{background:#d98b91}.fill.energy{background:#80a6bd}
+.objective{top:12px;right:12px;width:214px}.eyebrow{font-size:11px;letter-spacing:1px;color:#8a8b69;margin-bottom:4px}.objective strong{font-size:17px;display:block;margin-bottom:3px}.objective p{font-size:13px;margin:0;color:#6e735d}.objective .check{color:#7e9b6a}
+.hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#3b5545;color:#fff4d9;padding:7px 12px;border:2px solid #e8d6a9;border-radius:4px;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.hint.show{opacity:1}
+.prompt{position:absolute;bottom:94px;left:50%;transform:translateX(-50%);background:#fff8e7;border:2px solid #bca77b;padding:7px 12px;border-radius:4px;font-size:14px;display:none;white-space:nowrap;box-shadow:2px 3px 0 #53694e}.prompt b{background:#415e49;color:#fff;padding:2px 6px;border-radius:3px;margin-right:5px}
+.dialogue{left:12px;right:12px;bottom:12px;min-height:72px;display:flex;gap:12px;align-items:flex-start}.avatar{width:44px;height:44px;flex:0 0 44px;background:#f0d8a8;border:2px solid #c3a978;display:flex;align-items:center;justify-content:center;font-size:25px}.dialogue .copy{flex:1}.speaker{font-size:12px;color:#8b815d;margin-bottom:2px}.line{font-size:16px;line-height:1.45}.next{align-self:flex-end;background:#567858;color:#fff5db;border:0;padding:7px 12px;font-family:inherit;font-size:14px;cursor:pointer;border-radius:3px}.next:hover{background:#3e6345}
+.controls{position:absolute;right:12px;bottom:91px;font-size:12px;color:#fff8df;text-shadow:1px 1px #354d3d;pointer-events:none}
+.overlay{position:absolute;inset:0;background:rgba(34,49,39,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}.card{width:min(500px,95%);background:#fff7e4;border:4px solid #d6c49d;box-shadow:7px 7px 0 rgba(25,37,29,.35);padding:24px;text-align:center}.pixel-title{font-family:'Press Start 2P',monospace;font-size:clamp(15px,2.5vw,23px);line-height:1.6;color:#4d6b4f;margin:0 0 13px}.subtitle{font-size:18px;color:#8b7855;margin:0 0 16px}.story{font-size:17px;line-height:1.7;color:#4e5947;margin:14px auto;max-width:390px}.primary{border:0;background:#557a58;color:#fff5df;font-family:inherit;font-size:18px;padding:10px 24px;cursor:pointer;box-shadow:0 4px 0 #35513b;margin-top:8px}.primary:hover{transform:translateY(1px);box-shadow:0 3px 0 #35513b}.small{font-size:12px;color:#8c896d;margin-top:14px}.choices{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choice{background:#f2e6c9;border:2px solid #d2bd91;padding:9px;text-align:left;font:16px 'ZCOOL XiaoWei',serif;color:#425541;cursor:pointer}.choice:hover{background:#e9d9b4;border-color:#82966a}
+.minigame{width:min(470px,95%);background:#fff7e4;border:4px solid #d6c49d;padding:20px;text-align:center}.meter{height:22px;background:#d7d0b9;border:3px solid #9c9b77;position:relative;margin:18px 0;overflow:hidden}.target{position:absolute;top:0;bottom:0;left:56%;width:17%;background:#91b77d;opacity:.9}.needle{position:absolute;top:-2px;bottom:-2px;width:5px;background:#bd765d;left:0}.minihint{font-size:14px;color:#73765e}.hidden{display:none!important}
+.footer{display:flex;justify-content:space-between;padding:8px 4px 0;color:#e8e2c9;font-size:12px}.toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff7e4;border:3px solid #d3bd8f;padding:10px 16px;z-index:4;font-size:17px;box-shadow:4px 5px 0 rgba(30,40,30,.25);opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:650px){body{padding:5px}.shell{padding:6px}.topbar{height:40px;padding:0 8px}.brand{font-size:8px}.day{font-size:15px}.topright{font-size:11px}.stage{min-height:340px}.stats{width:142px;padding:6px;font-size:12px}.stat label{width:40px;font-size:11px}.objective{width:164px;padding:7px;top:8px;right:8px}.objective strong{font-size:14px}.objective p{font-size:11px}.panel{top:8px;left:8px}.dialogue{left:7px;right:7px;bottom:7px;padding:7px}.line{font-size:14px}.avatar{width:34px;height:34px;flex-basis:34px}.controls{display:none}.hint{font-size:11px;top:90px}}
+</style></head>
+<body>
+<div class="shell">
+ <div class="topbar"><div class="brand">檐下七日v1</div><div class="day" id="dayLabel">星期一 · 07:20</div><div class="topright">🐾 校园边缘 · 初秋</div></div>
+ <div class="stage" id="stage">
+  <canvas id="game" width="480" height="270" aria-label="校园像素游戏场景"></canvas>
+  <div class="panel stats"><div class="eyebrow">小猫的状态</div>
+   <div class="stat"><label>❤️ 健康</label><div class="bar"><div class="fill" id="healthBar"></div></div></div>
+   <div class="stat"><label>🍗 饱腹</label><div class="bar"><div class="fill hunger" id="hungerBar"></div></div></div>
+   <div class="stat"><label>⚡ 体力</label><div class="bar"><div class="fill energy" id="energyBar"></div></div></div>
+   <div class="stat"><label>🌸 心情</label><div class="bar"><div class="fill mood" id="moodBar"></div></div></div>
+  </div>
+  <div class="panel objective"><div class="eyebrow">今天的小目标 · DAY 1</div><strong id="goalTitle">先填饱肚子</strong><p id="goalText">去食堂后门闻闻看，那里好像有鱼的味道。</p></div>
+  <div class="hint" id="hint">WASD / 方向键移动 · E 互动</div>
+  <div class="prompt" id="prompt"><b>E</b><span id="promptText">互动</span></div>
+  <div class="controls">WASD / ↑↓←→ 移动　 E 互动　 Shift 小跑</div>
+  <div class="panel dialogue"><div class="avatar" id="avatar">🐈</div><div class="copy"><div class="speaker" id="speaker">小猫的心声</div><div class="line" id="line">阳光照在鼻尖上。肚子……好像有一点饿了。</div></div><button class="next" id="nextBtn">知道了 ▸</button></div>
+  <div class="toast" id="toast"></div>
+  <div class="overlay" id="startOverlay"><div class="card"><div style="font-size:46px;margin-bottom:8px">🐈</div><h1 class="pixel-title">檐下七日v1</h1><p class="story">对人类而言，这只是普通的一周。<br>对一只流浪猫而言，却可能是它的一生。</p><p class="story" style="font-size:14px">星期一，早上 7:20。<br>你在校园长椅下醒来，肚子饿得咕咕叫。</p><button class="primary" id="startBtn">开始这一周</button><div class="small">方向键 / WASD 移动 · E 互动 · Shift 小跑</div></div></div>
+  <div class="overlay hidden" id="miniOverlay"><div class="minigame"><div style="font-size:28px">🐟</div><h2 style="margin:6px 0;color:#4d6b4f">食堂后门 · 偷鱼挑战</h2><p class="minihint">厨师正在转身！等指针进入绿色区域时，按下空格或点击按钮。</p><div class="meter"><div class="target" id="targetZone"></div><div class="needle" id="needle"></div></div><div class="minihint" id="miniStatus">准备好了吗？</div><button class="primary" id="stealBtn">趁现在！</button></div></div>
+  <div class="overlay hidden" id="endOverlay"><div class="card"><div style="font-size:42px">🌙</div><h2 class="pixel-title" style="font-size:17px">星期一，结束了</h2><p class="story" id="endStory">你终于有了一个可以遮风的地方。</p><p class="story" style="font-size:14px">明天，校园里也许还会发生一些新鲜事。</p><button class="primary" id="restartBtn">再体验一次</button></div></div>
+ </div>
+ <div class="footer"><span>一只猫的七天 · 垂直切片试玩</span><span>记得慢一点，世界不会催你。</span></div>
+</div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id);
+const state={started:false,x:235,y:185,face:1,health:100,hunger:66,energy:86,mood:70,food:0,shelter:false,metGirl:false,metCat:false,phase:'food',dialogue:0,keys:{},moving:false,mini:false,needle:0,needleDir:1,miniDone:false,ending:false,toastTimer:null};
+const colliders=[{x:68,y:75,w:92,h:48},{x:300,y:52,w:116,h:54},{x:18,y:174,w:58,h:48},{x:365,y:190,w:80,h:52}];
+const interactables=[
+ {id:'canteen',x:113,y:126,r:32,label:'食堂后门',text:'闻起来有鱼的味道！'},
+ {id:'girl',x:348,y:135,r:30,label:'图书馆门口的女生',text:'一个女生正坐在长椅上。'},
+ {id:'cat',x:78,y:220,r:25,label:'灰猫',text:'一只灰色流浪猫正警惕地看着你。'},
+ {id:'box',x:414,y:225,r:30,label:'废弃纸箱',text:'一个干燥的纸箱，也许能当作窝。'},
+ {id:'butterfly',x:245,y:94,r:23,label:'蝴蝶',text:'一只蝴蝶停在花丛边。'},
+ {id:'bench',x:258,y:151,r:26,label:'长椅',text:'长椅下面有一小块阴凉。'}
+];
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function text(t,x,y,col='#3d513f',font='8px monospace'){ctx.fillStyle=col;ctx.font=font;ctx.fillText(t,x,y)}
+function drawCat(x,y,scale=1,color='#d68a45',facing=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale); // shadow
+ rect(-8,5,18,3,'rgba(38,54,39,.22)'); // tail
+ rect(facing*8,-1,5,3,color);rect(facing*11,-4,3,4,color); // body
+ rect(-7,-5,15,10,color);rect(-9,-3,4,7,color); // head
+ rect(-6,-12,12,9,color);rect(-7,-15,4,5,color);rect(3,-15,4,5,color);rect(-5,-13,2,3,'#f4c28a');rect(4,-13,2,3,'#f4c28a');
+ rect(-3,-9,2,2,'#293b35');rect(3,-9,2,2,'#293b35');rect(0,-6,2,1,'#744d3d');
+ rect(-5,4,3,4,'#f2d6b0');rect(4,4,3,4,'#f2d6b0');ctx.restore()}
+function drawWorld(){
+ // grass checker tiles
+ rect(0,0,480,270,'#91a96e');for(let y=0;y<270;y+=16)for(let x=0;x<480;x+=16){if(((x/16+y/16)%2)===0)rect(x,y,16,16,'#96ad73');}
+ // distant tree line
+ for(let x=0;x<480;x+=36){rect(x+5,16,22,22,'#58794f');rect(x+1,27,30,16,'#668958');rect(x+11,39,9,12,'#7a6847')}
+ // buildings and roofs
+ rect(52,50,112,57,'#d8c59b');rect(58,56,100,45,'#eadbb9');rect(48,47,120,10,'#9c7457');rect(65,64,22,21,'#8eaeaa');rect(97,64,22,21,'#8eaeaa');rect(132,64,18,37,'#9b7957');text('食堂',91,97,'#715c44','8px sans-serif');
+ rect(291,32,133,70,'#d8d2b7');rect(300,40,116,54,'#eee4c9');rect(286,29,144,10,'#8b7b68');for(let x=309;x<410;x+=27){rect(x,49,15,18,'#91b5ad');rect(x,73,15,12,'#91b5ad')}text('图书馆',337,91,'#75684d','8px sans-serif');
+ // paths
+ rect(0,139,480,26,'#c8b58d');rect(0,145,480,2,'#d9c9a8');rect(0,160,480,2,'#b7a27e');rect(180,105,22,165,'#c8b58d');rect(187,105,2,165,'#d9c9a8');
+ // parcel station
+ rect(366,183,88,56,'#b9a27c');rect(372,190,76,42,'#d8c69e');rect(379,196,23,18,'#b68b61');rect(407,196,31,18,'#c8a47b');text('快递站',394,227,'#6e5d43','8px sans-serif');
+ // pond
+ rect(206,202,106,48,'#6d9f9c');rect(214,209,88,33,'#82b5ad');rect(227,217,20,2,'#c5ddd0');rect(269,230,23,2,'#c5ddd0');
+ // flower patches
+ for(const [x,y] of [[30,120],[215,87],[280,182],[340,252],[151,231],[462,131]]){rect(x,y,8,5,'#66884f');rect(x+2,y-3,3,3,'#f1c77a');rect(x+5,y-2,3,3,'#f3e1b0')}
+ // trees
+ for(const [x,y] of [[25,65],[190,44],[452,62],[32,250],[335,250]]){rect(x+7,y+10,6,18,'#806a4a');rect(x,y,20,17,'#54774f');rect(x+4,y-5,15,12,'#6d925d');rect(x+4,y+5,5,4,'#789e64')}
+ // bench
+ rect(244,143,31,4,'#8a6348');rect(247,148,3,12,'#71553f');rect(270,148,3,12,'#71553f');
+ // characters / hotspots
+ // fish crate and a tiny cook sprite
+ rect(98,117,22,7,'#a36f4a');rect(101,112,16,6,'#e5d4a6');rect(127,113,8,11,'#6f8a72');rect(126,107,10,8,'#d9ad83');rect(127,105,9,4,'#55483d');rect(125,111,2,3,'#fff0d5');
+ drawCat(78,219,.9,'#858b83',-1); // grey cat
+ // girl sprite
+ rect(341,120,14,16,'#d9a77f');rect(343,113,10,10,'#493d39');rect(340,135,17,9,'#7787a2');rect(340,144,5,8,'#5d6577');rect(352,144,5,8,'#5d6577');
+ // box
+ rect(401,211,25,14,'#a9784f');rect(404,208,19,5,'#c18e5d');rect(413,211,2,14,'#8a603f');
+ // butterfly
+ const bx=245+Math.sin(Date.now()/380)*7,by=92+Math.cos(Date.now()/430)*3;rect(bx-3,by-2,3,3,'#f2c86c');rect(bx+1,by-3,3,3,'#f3d98d');rect(bx,by,2,4,'#6a5c46');
+ // little visual cues based on stage
+ if(state.phase==='food'&&!state.food){ctx.strokeStyle='rgba(255,244,190,.75)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(113,125,19+Math.sin(Date.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ if(state.phase==='shelter'&&!state.shelter){ctx.strokeStyle='rgba(255,244,190,.75)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(414,219,22+Math.sin(Date.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ // player
+ drawCat(state.x,state.y,1.08,'#dc914a',state.face);
+ // grass tufts foreground
+ for(let x=9;x<480;x+=41){rect(x,265,2,4,'#607d4c');rect(x+3,263,2,6,'#6f8e55')}
+}
+function nearest(){let best=null,dist=999;for(const o of interactables){const d=Math.hypot(state.x-o.x,state.y-o.y);if(d<o.r&&d<dist){best=o;dist=d}}return best}
+function setDialogue(speaker,line,avatar='🐈'){ $('speaker').textContent=speaker;$('line').textContent=line;$('avatar').textContent=avatar }
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function updateHUD(){for(const [id,val] of [['healthBar',state.health],['hungerBar',state.hunger],['energyBar',state.energy],['moodBar',state.mood]])$(id).style.width=Math.max(0,val)+'%';$('goalTitle').textContent=state.phase==='food'?'先填饱肚子':state.phase==='shelter'?'找个能过夜的地方':state.phase==='girl'?'去图书馆看看':'回纸箱休息';$('goalText').textContent=state.phase==='food'?'去食堂后门闻闻看，那里好像有鱼的味道。':state.phase==='shelter'?'快递站旁边有个废弃纸箱，找些干燥的地方安顿下来。':state.phase==='girl'?'图书馆门口的女生好像有点难过。要不要去看看？':'回到纸箱旁按 E，结束这一天。';$('dayLabel').textContent='星期一 · '+(state.phase==='food'?'07:20':state.phase==='shelter'?'08:10':state.phase==='girl'?'09:00':'傍晚')}
+function move(){if(!state.started||state.mini||state.ending)return;let dx=0,dy=0;const k=state.keys;if(k.ArrowLeft||k.a||k.A)dx--;if(k.ArrowRight||k.d||k.D)dx++;if(k.ArrowUp||k.w||k.W)dy--;if(k.ArrowDown||k.s||k.S)dy++;if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const sprint=k.Shift&&state.energy>0;const speed=sprint?2.2:1.45;const nx=Math.max(12,Math.min(468,state.x+dx*speed));const ny=Math.max(60,Math.min(258,state.y+dy*speed));const blocked=colliders.some(r=>nx>r.x-7&&nx<r.x+r.w+7&&ny>r.y-5&&ny<r.y+r.h+5);if(!blocked){state.x=nx;state.y=ny;}state.face=dx<0?-1:dx>0?1:state.face;state.moving=true;if(sprint&& !blocked)state.energy=Math.max(0,state.energy-.09)}else state.moving=false;}
+function interact(){if(!state.started||state.mini||state.ending)return;const o=nearest();if(!o){toast('再靠近一点试试？');return}switch(o.id){case'canteen':if(state.phase==='food'&&!state.food){startMini()}else setDialogue('食堂后门','鱼的香味还在空气里。你满足地舔了舔嘴巴。');break;
+case'box':if(!state.shelter){state.shelter=true;state.energy=Math.min(100,state.energy+12);state.mood=Math.min(100,state.mood+10);state.phase=state.metGirl?'return':'girl';setDialogue('小猫的心声','纸箱里有一点阳光晒过的味道。你把落叶扒拉出来，终于有了一个小窝。');toast('获得庇护所！体力 +12，心情 +10');updateHUD()}else{finishDay()}break;
+case'girl':if(!state.metGirl){state.metGirl=true;state.mood=Math.min(100,state.mood+12);state.phase=state.shelter?'return':'shelter';setDialogue('图书馆门口的女生','“咦，你怎么一个人在这里？是不是饿了？”她把一点猫粮放在长椅边，没有急着靠近。','👩🏻');toast('人类信任 +1 · 心情 +12');updateHUD()}else setDialogue('图书馆门口的女生','“明天见，小家伙。”她轻轻挥了挥手。','👩🏻');break;
+case'cat':if(!state.metCat){state.metCat=true;state.mood=Math.min(100,state.mood+7);setDialogue('灰猫','“别紧张，我只是看看你有没有吃的。”灰猫没有靠近，但也没有走开。','🐈‍⬛');toast('认识了一只灰猫 · 心情 +7')}else setDialogue('灰猫','灰猫朝你眨了眨眼，尾巴轻轻晃了一下。','🐈‍⬛');break;
+case'butterfly':state.mood=Math.min(100,state.mood+9);state.energy=Math.max(0,state.energy-3);setDialogue('小猫的心声','你扑了个空。蝴蝶飞走了，但追逐它的几秒钟很快乐。');toast('心情 +9');break;
+case'bench':state.energy=Math.min(100,state.energy+15);state.mood=Math.min(100,state.mood+4);setDialogue('小猫的心声','你在长椅下面打了个盹。树叶沙沙响，世界暂时很安静。');toast('休息了一会儿 · 体力 +15');break;}}
+function startMini(){state.mini=true;state.needle=0;state.needleDir=1;$('miniOverlay').classList.remove('hidden');$('miniStatus').textContent='看准绿色区域！';$('stealBtn').textContent='趁现在！'}
+function miniTick(){if(!state.mini)return;state.needle+=state.needleDir*1.15;if(state.needle>100){state.needle=100;state.needleDir=-1}if(state.needle<0){state.needle=0;state.needleDir=1}$('needle').style.left=state.needle+'%'}
+function steal(){if(!state.mini)return;const success=state.needle>=56&&state.needle<=73;$('miniOverlay').classList.add('hidden');state.mini=false;if(success){state.food=1;state.hunger=Math.min(100,state.hunger+32);state.mood=Math.min(100,state.mood+8);setDialogue('小猫的心声','你叼起一小块鱼，飞快地溜出食堂。鱼的味道真好！');toast('偷鱼成功 · 饱腹 +32')}else{state.hunger=Math.min(100,state.hunger+10);state.mood=Math.max(0,state.mood-2);setDialogue('食堂阿姨','“哎，小家伙，慢点跑！给你留了一点边角料。”','👩🏻‍🍳');toast('被发现了，但还是得到一点鱼肉 · 饱腹 +10')}state.phase='shelter';updateHUD()}
+function finishDay(){state.ending=true;let story='你把身体蜷进纸箱。校园的灯一盏盏亮起来，今天总算有了一个可以遮风的地方。';if(state.metGirl)story='你把身体蜷进纸箱。图书馆门口的女生临走前回头看了你一眼。也许明天，你们还会再见。';if(state.metCat)story+='远处的灰猫也找到了自己的角落。';$('endStory').textContent=story;$('endOverlay').classList.remove('hidden')}
+function loop(){move();miniTick();drawWorld();const n=nearest();if(n&&state.started&&!state.mini&&!state.ending){$('prompt').style.display='block';$('promptText').textContent=n.label}else $('prompt').style.display='none';requestAnimationFrame(loop)}
+$('startBtn').addEventListener('click',()=>{$('startOverlay').classList.add('hidden');state.started=true;setDialogue('小猫的心声','阳光照在鼻尖上。肚子……好像有一点饿了。先去食堂后门看看吧。');$('hint').classList.add('show');setTimeout(()=>$('hint').classList.remove('show'),4200);updateHUD()});
+$('nextBtn').addEventListener('click',()=>{if(state.phase==='food'&&!state.food)setDialogue('小猫的心声','顺着鱼香走就对了。靠近食堂后门，按 E 互动。');else if(state.phase==='shelter'&&!state.shelter)setDialogue('小猫的心声','快递站旁边有个纸箱。也许今晚可以在那里睡觉。');else if(state.phase==='girl'&&!state.metGirl)setDialogue('小猫的心声','图书馆门口坐着一个人。她看起来有点难过。');else setDialogue('小猫的心声','慢慢来。今天还有一点时间。')});
+$('stealBtn').addEventListener('click',steal);$('restartBtn').addEventListener('click',()=>location.reload());
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();state.keys[e.key]=true;if(e.key==='e'||e.key==='E')interact();if(e.key===' '&&state.mini)steal()});window.addEventListener('keyup',e=>state.keys[e.key]=false);
+let last=0;function idleDrain(ts){if(ts-last>5500&&state.started&&!state.mini&&!state.ending){last=ts;state.hunger=Math.max(0,state.hunger-1);state.energy=Math.max(0,state.energy-.2);updateHUD()}requestAnimationFrame(idleDrain)}requestAnimationFrame(idleDrain);loop();
+})();
+</script>
+</body></html>
